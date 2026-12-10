@@ -103,8 +103,8 @@ const OrderDetails = () => {
     return (
       <div className="container py-5">
         <div className="alert alert-danger">{error}</div>
-        <Link className="btn btn-secondary mt-3" to="/orders">
-          Back to orders
+        <Link className="btn btn-secondary mt-3" to="/">
+          Back to Home
         </Link>
       </div>
     );
@@ -115,7 +115,7 @@ const OrderDetails = () => {
       <div className="d-flex flex-column flex-md-row justify-content-between align-items-start gap-3 mb-4">
         <div>
           <h1 className="fw-bold text-primary">Order #{order.id}</h1>
-          <p className=" fw-bold text-light">
+          <p className="fw-bold text-muted">
             Status:{" "}
             <span
               className={`badge ${order.status === "paid" ? "bg-success" : "bg-warning text-dark"}`}
@@ -124,7 +124,7 @@ const OrderDetails = () => {
             </span>
           </p>
         </div>
-        <Link className="btn btn-outline-secondary" to="/products">
+        <Link className="btn btn-outline-secondary" to="/">
           Back to the store
         </Link>
       </div>
@@ -253,7 +253,7 @@ const OrderDetails = () => {
 
           <div className="card order-summary shadow-sm p-4">
             <h5 className="mb-3">Quick links</h5>
-            <Link className="btn btn-outline-primary w-100" to="/products">
+            <Link className="btn btn-outline-primary w-100" to="/">
               Browse products
             </Link>
           </div>

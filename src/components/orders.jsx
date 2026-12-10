@@ -8,7 +8,6 @@ const Orders = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     if (!isAuthenticated()) {
@@ -19,18 +18,12 @@ const Orders = () => {
     const fetchOrders = async () => {
       setLoading(true);
       setError("");
-      setProgress(30);
 
       try {
-        setProgress(60);
         const response = await api.get("/orders");
-        setProgress(90);
         setOrders(response.data || []);
-        setProgress(100);
-        setTimeout(() => setProgress(0), 500);
       } catch (err) {
         setError(err.response?.data?.error || "Unable to load orders");
-        setProgress(0);
       } finally {
         setLoading(false);
       }
@@ -41,16 +34,10 @@ const Orders = () => {
 
   return (
     <div className="container py-5">
-      {progress > 0 && (
-        <div className="progress mb-3" style={{ height: "4px" }}>
-          <div className="progress-bar" style={{ width: `${progress}%` }} />
-        </div>
-      )}
-
       <div className="d-flex flex-column flex-md-row justify-content-between align-items-start gap-3 mb-4">
         <div>
-          <h1 className="mb-1 fw-bold text-white">Your Orders</h1>
-          <p className="fw-bold text-white mb-0">
+          <h1 className="mb-1 fw-bold text-primary">Your Orders</h1>
+          <p className="fw-bold text-primary mb-0">
             Review your order history and payment details.
           </p>
         </div>
@@ -60,7 +47,12 @@ const Orders = () => {
       </div>
 
       {error && <div className="alert alert-danger">{error}</div>}
-      {loading && <div className="alert alert-info">Loading orders...</div>}
+      {loading && (
+        <div className="alert alert-info d-flex align-items-center gap-2">
+          <span className="spinner-border spinner-border-sm" />
+          Loading orders...
+        </div>
+      )}
       {!loading && orders.length === 0 && (
         <div className="alert alert-secondary">No orders yet.</div>
       )}

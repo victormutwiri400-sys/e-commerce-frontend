@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "./api";
+import { FALLBACK_IMAGE } from "./ProductImageInput";
 import {
   FaArrowRight,
   FaEye,
@@ -113,35 +114,45 @@ const Wishlist = () => {
               </Link>
             </div>
           ) : (
-            <div className="row row-cols-1 row-cols-md-2 g-4">
+            <div className="row g-3">
               {items.map((item) => (
-                <div className="col" key={item.id}>
-                  <div className="card h-100 border-0 shadow-sm rounded-4">
-                    {item.image_url && (
+                <div className="col-12 col-lg-6" key={item.id}>
+                  <article className="wishlist-item-card">
+                    <Link
+                      className="wishlist-item-image"
+                      to={`/products/${item.product_id}`}
+                      aria-label={`View ${item.title}`}
+                    >
                       <img
-                        src={item.image_url}
+                        src={item.image_url || FALLBACK_IMAGE}
                         alt={item.title}
-                        className="card-img-top rounded-top-4"
-                        style={{ height: "210px", objectFit: "cover" }}
+                        onError={(event) => {
+                          event.currentTarget.onerror = null;
+                          event.currentTarget.src = FALLBACK_IMAGE;
+                        }}
                       />
-                    )}
-                    <div className="card-body d-flex flex-column">
-                      <h5 className="card-title fw-bold">{item.title}</h5>
-                      <p className="text-success fw-bold mb-3">
-                        KES {item.price}
-                      </p>
+                    </Link>
 
-                      <div className="mt-auto d-flex justify-content-between gap-2">
+                    <div className="wishlist-item-content">
+                      <div>
+                        <h5 className="fw-bold mb-1">{item.title}</h5>
+                        <p className="text-success fw-bold mb-0">
+                          KES {item.price}
+                        </p>
+                      </div>
+
+                      <div className="wishlist-item-actions">
                         <Link
-                          className="btn btn-outline-primary rounded-pill d-flex align-items-center gap-2"
+                          className="btn btn-outline-primary d-flex align-items-center justify-content-center gap-2"
                           to={`/products/${item.product_id}`}
                         >
                           <FaEye /> View
                         </Link>
                         <button
-                          className="btn btn-outline-danger rounded-pill d-flex align-items-center gap-2"
+                          className="btn btn-outline-danger d-flex align-items-center justify-content-center gap-2"
                           onClick={() => removeItem(item.id)}
                           disabled={removingId === item.id}
+                          aria-label={`Remove ${item.title} from wishlist`}
                         >
                           {removingId === item.id ? (
                             <FaSpinner className="spinner-border spinner-border-sm" />
@@ -152,7 +163,7 @@ const Wishlist = () => {
                         </button>
                       </div>
                     </div>
-                  </div>
+                  </article>
                 </div>
               ))}
             </div>

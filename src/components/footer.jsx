@@ -4,22 +4,20 @@ import { FaFacebook, FaInstagram, FaTwitter } from "react-icons/fa";
 
 export default function Footer() {
   const [contactData, setContactData] = useState({ email: "", message: "" });
+  const [contactStatus, setContactStatus] = useState("");
 
   const handleContactSubmit = (e) => {
     e.preventDefault();
     if (!contactData.email || !contactData.message) {
-      alert("Please provide both an email and a message.");
+      setContactStatus("Please provide both an email and a message.");
       return;
     }
-    console.log("Message Sent:", contactData);
-    alert(
-      "Thank you! Your message has been sent to The City Of Transformation Church.",
-    );
+    setContactStatus("Thank you. Your message is ready for follow-up.");
     setContactData({ email: "", message: "" });
   };
 
   return (
-    <footer className="bg-dark text-light mt-5 py-5">
+    <footer className="store-footer mt-5 py-5">
       <div className="container">
         <div className="row gy-4 justify-content-between">
           {/* About the Church */}
@@ -27,14 +25,14 @@ export default function Footer() {
             <h5 className="mb-3" style={{ color: "#3b82f6" }}>
               About Us
             </h5>
-            <p className="opacity-75 mb-2">
-              The City Of Transformation Church is a place of hope, healing and
-              purpose — where lives are transformed through worship, the Word
-              and a loving community.
+            <p className="mb-2">
+              TechStore delivers dependable electronics, clear product details,
+              and straightforward customer support for everyday technology
+              needs.
             </p>
-            <p className="opacity-75 mb-0">
-              We gather to grow in faith, serve one another and share God's love
-              with our city every single day.
+            <p className="mb-0">
+              Browse phones, laptops, TVs, accessories, books and other
+              available products from one organized storefront.
             </p>
           </div>
 
@@ -46,15 +44,15 @@ export default function Footer() {
             <ul className="list-unstyled d-flex flex-column gap-2 mb-0">
               <li>
                 <Link
-                  className="text-light text-decoration-none opacity-75 hover-opacity-100"
+                  className="text-decoration-none"
                   to="/products"
                 >
-                  Products
+                  Shop Electronics
                 </Link>
               </li>
               <li>
                 <Link
-                  className="text-light text-decoration-none opacity-75 hover-opacity-100"
+                  className="text-decoration-none"
                   to="/orders"
                 >
                   Orders
@@ -62,7 +60,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  className="text-light text-decoration-none opacity-75 hover-opacity-100"
+                  className="text-decoration-none"
                   to="/wishlist"
                 >
                   Wishlist
@@ -70,7 +68,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  className="text-light text-decoration-none opacity-75 hover-opacity-100"
+                  className="text-decoration-none"
                   to="/signup"
                 >
                   Sign up
@@ -108,6 +106,11 @@ export default function Footer() {
               <button type="submit" className="btn btn-primary w-100 fw-bold">
                 Send Message
               </button>
+              {contactStatus && (
+                <div className="alert alert-success mt-3 mb-0">
+                  {contactStatus}
+                </div>
+              )}
             </form>
           </div>
 
@@ -119,27 +122,26 @@ export default function Footer() {
             <div className="d-flex gap-4 mb-3">
               <a
                 href="https://www.facebook.com"
-                className="text-white fs-2 opacity-75 hover-opacity-100"
+                className="text-white fs-2 hover-opacity-100"
               >
                 <FaFacebook />
               </a>
               <a
                 href="https://www.instagram.com"
-                className="text-white fs-2 opacity-75 hover-opacity-100"
+                className="text-white fs-2 hover-opacity-100"
               >
                 <FaInstagram />
               </a>
               <a
                 href="https://www.twitter.com"
-                className="text-white fs-2 opacity-75 hover-opacity-100"
+                className="text-white fs-2 hover-opacity-100"
               >
                 <FaTwitter />
               </a>
             </div>
-            <p className="opacity-75 mb-0">
-              Stay connected with our church family through the latest news,
-              events and ministry updates by following our official social media
-              pages.
+            <p className="mb-0">
+              Follow TechStore for new arrivals and shopping updates from our
+              official social channels.
             </p>
           </div>
         </div>

@@ -1,10 +1,10 @@
 import axios from "axios";
-
-const CSRF_STORAGE_KEY = "csrf_token";
+import { CSRF_STORAGE_KEY } from "./constants";
 
 const api = axios.create({
   // Override per environment via REACT_APP_API_URL, or default to the deployed API.
-  baseURL: process.env.REACT_APP_API_URL || "https://e-commerce-u1yp.onrender.com",
+  baseURL:
+    process.env.REACT_APP_API_URL || "https://e-commerce-u1yp.onrender.com",
   timeout: 20000,
   withCredentials: true,
 });
@@ -29,5 +29,12 @@ api.interceptors.request.use((config) => {
   }
   return config;
 });
+
+// Authentication redirects are handled only by the shared auth provider.
+// Other 401 responses do not clear the whole session or force a page reload.
+api.interceptors.response.use(
+  (response) => response,
+  (error) => Promise.reject(error),
+);
 
 export default api;

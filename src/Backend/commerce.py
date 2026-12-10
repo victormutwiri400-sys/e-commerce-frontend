@@ -348,8 +348,8 @@ def create_product():
     if validation_error:
         return validation_error
 
-    if data["category"] not in ("books", "apparel"):
-        return jsonify({"error": "Category must be 'books' or 'apparel'"}), 400
+    if data["category"] not in ("books", "apparel", "TVs", "Laptops", "Flash Drives", "AirPods"):
+        return jsonify({"error": "Category must be 'books', 'apparel', 'TVs', 'Laptops', 'Flash Drives', or 'AirPods'"}), 400
 
     connection = get_db_connection()
     try:
@@ -429,8 +429,8 @@ def update_product(product_id):
     updates = []
     params = []
 
-    if data.get("category") and data["category"] not in ("books", "apparel"):
-        return jsonify({"error": "Category must be 'books' or 'apparel'"}), 400
+    if data.get("category") and data["category"] not in ("books", "apparel", "TVs", "Laptops", "Flash Drives", "AirPods"):
+        return jsonify({"error": "Category must be 'books', 'apparel', 'TVs', 'Laptops', 'Flash Drives', or 'AirPods'"}), 400
 
     for field in allowed_fields:
         if field in data:

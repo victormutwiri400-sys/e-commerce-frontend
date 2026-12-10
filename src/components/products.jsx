@@ -1,6 +1,9 @@
 import { useEffect, useState, useCallback } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import api from "./api";
+import { FALLBACK_IMAGE } from "./ProductImageInput";
+import { STORE_CATEGORIES } from "./storeCategories";
+import { isAdminUser } from "./auth";
 import {
   FaCheckCircle,
   FaEye,
@@ -8,13 +11,16 @@ import {
   FaSearch,
   FaShoppingCart,
   FaSpinner,
+  FaEdit,
+  FaSlidersH,
 } from "react-icons/fa";
 
 const Products = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
-  const [category, setCategory] = useState("");
-  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState(searchParams.get("category") || "");
+  const [search, setSearch] = useState(searchParams.get("search") || "");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [page, setPage] = useState(1);
@@ -53,6 +59,11 @@ const Products = () => {
       setLoading(false);
     }
   }, [category, search]);
+
+  useEffect(() => {
+    setCategory(searchParams.get("category") || "");
+    setSearch(searchParams.get("search") || "");
+  }, [searchParams]);
 
   useEffect(() => {
     fetchProducts();
@@ -119,7 +130,7 @@ const Products = () => {
       <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
         <div>
           <h2 className="fw-bold text-primary mb-1">Products</h2>
-          <p className="text-light mb-0">
+          <p className="text-primary mb-0">
             Browse our latest collection and save favorites instantly.
           </p>
         </div>
@@ -136,11 +147,21 @@ const Products = () => {
               <select
                 className="form-select rounded-pill"
                 value={category}
-                onChange={(e) => setCategory(e.target.value)}
+                onChange={(e) => {
+                  const nextCategory = e.target.value;
+                  setCategory(nextCategory);
+                  const nextParams = new URLSearchParams(searchParams);
+                  if (nextCategory) nextParams.set("category", nextCategory);
+                  else nextParams.delete("category");
+                  setSearchParams(nextParams);
+                }}
               >
                 <option value="">All Categories</option>
-                <option value="books">Books</option>
-                <option value="apparel">Apparel</option>
+                {STORE_CATEGORIES.map(({ name, value }) => (
+                  <option key={value} value={value}>
+                    {name}
+                  </option>
+                ))}
               </select>
             </div>
             <div className="col-md-8">
@@ -176,44 +197,63 @@ const Products = () => {
       <div className="row g-4">
         {visibleProducts.map((product) => (
           <div className="col-md-6 col-lg-3" key={product.id}>
-            <div className="card h-100 shadow-sm border-0 rounded-4 overflow-hidden">
+            <div className="store-card h-100 overflow-hidden">
               <img
                 src={product.image_url}
+                onError={(event) => {
+                  event.currentTarget.onerror = null;
+                  event.currentTarget.src = FALLBACK_IMAGE;
+                }}
                 alt={product.title}
-                className="card-img-top"
-                style={{ height: "220px", objectFit: "cover" }}
+                className="store-card-image"
               />
               <div className="card-body d-flex flex-column">
-                <h5 className="fw-bold">{product.title}</h5>
-                <p className="text-muted small">{product.description}</p>
+                <h5 className="fw-bold text-primary">{product.title}</h5>
+                <p className="text-primary small">{product.description}</p>
                 <h4 className="text-success mb-3">KES {product.price}</h4>
                 <div className="mt-auto">
-                  <Link
-                    to={`/products/${product.id}`}
-                    className="btn btn-primary w-100 mb-2 rounded-pill"
-                  >
-                    <FaEye className="me-2" /> View Details
-                  </Link>
-                  <button
-                    className="btn btn-success w-100 mb-2 rounded-pill"
-                    onClick={() => addToCart(product)}
-                  >
-                    <FaShoppingCart className="me-2" /> Add to Cart
-                  </button>
-                  <button
-                    className="btn btn-outline-info text-dark w-100 rounded-pill"
-                    onClick={() => addToWishlist(product.id)}
-                    title="click the heart icon to add to wishlist"
-                  >
-                    <FaHeart
-                      className="me-2"
-                      style={{
-                        color: wishlisted[product.id] ? "red" : "white",
-                      }}
-                    />
-                    {wishlisted[product.id] ? "Wishlisted" : "Add to Wishlist"}
-                  </button>
-                </div>
+                    <Link
+                      to={`/products/${product.id}`}
+                      className="btn btn-primary w-100 mb-2 rounded-pill"
+                    >
+                      <FaEye className="me-2" /> View Details
+                    </Link>
+                    <button
+                      className="btn btn-success w-100 mb-2 rounded-pill"
+                      onClick={() => addToCart(product)}
+                    >
+                      <FaShoppingCart className="me-2" /> Add to Cart
+                    </button>
+                    <button
+                      className="btn btn-outline-danger w-100 rounded-pill"
+                      onClick={() => addToWishlist(product.id)}
+                      title="click the heart icon to add to wishlist"
+                    >
+                      <FaHeart
+                        className="me-2"
+                        style={{
+                          color: wishlisted[product.id] ? "red" : "currentColor",
+                        }}
+                      />
+                      {wishlisted[product.id] ? "Wishlisted" : "Add to Wishlist"}
+                    </button>
+                    {isAdminUser() && (
+                      <>
+                        <Link
+                          to={`/admin/products/edit/${product.id}`}
+                          className="btn btn-outline-warning w-100 mb-2 rounded-pill"
+                        >
+                          <FaEdit className="me-2" /> Update Product
+                        </Link>
+                        <Link
+                          to={`/admin/products/${product.id}/variants`}
+                          className="btn btn-outline-info w-100 rounded-pill"
+                        >
+                          <FaSlidersH className="me-2" /> Manage Variants
+                        </Link>
+                      </>
+                    )}
+                  </div>
               </div>
             </div>
           </div>

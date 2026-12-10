@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import api from "./api";
+import { FALLBACK_IMAGE } from "./ProductImageInput";
 import { getCurrentUser } from "./auth";
 import {
   FaArrowLeft,
@@ -18,6 +19,7 @@ const ProductDetails = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [form, setForm] = useState({ quantity: 1, selectedVariant: null });
+  const [selectedVariant, setSelectedVariantState] = useState(null);
   const [submitState, setSubmitState] = useState({ message: "", error: "" });
   const [progress, setProgress] = useState(0);
   const [inCart, setInCart] = useState(false);
@@ -47,6 +49,18 @@ const ProductDetails = () => {
     fetchProduct();
   }, [productId]);
 
+  // Sync selectedVariant state with form when product or form changes
+  useEffect(() => {
+    if (form.selectedVariant && product?.variants) {
+      const variant = product.variants.find(
+        (v) => v.id === form.selectedVariant,
+      );
+      setSelectedVariantState(variant || null);
+    } else {
+      setSelectedVariantState(null);
+    }
+  }, [form.selectedVariant, product]);
+
   const handleChange = (event) => {
     const { name, value } = event.target;
     setForm((prev) => ({ ...prev, [name]: value }));
@@ -60,6 +74,15 @@ const ProductDetails = () => {
       setSubmitState({
         message: "",
         error: "Please select a size / variant before adding to cart.",
+      });
+      return;
+    }
+
+    // Prevent adding out-of-stock variants
+    if (selectedVariant && selectedVariant.stock_quantity === 0) {
+      setSubmitState({
+        message: "",
+        error: "This variant is out of stock.",
       });
       return;
     }
@@ -170,8 +193,8 @@ const ProductDetails = () => {
 
       <div className="d-flex flex-column flex-md-row justify-content-between align-items-start gap-3 mb-4">
         <div>
-          <h1 className="fw-bold text-white">{product.title}</h1>
-          <p className="text-white mb-0">
+          <h1 className="fw-bold text-primary">{product.title}</h1>
+          <p className="text-primary mb-0">
             Premium product details and quick actions.
           </p>
         </div>
@@ -193,6 +216,10 @@ const ProductDetails = () => {
             </button>
             <img
               src={product.image_url}
+              onError={(event) => {
+                event.currentTarget.onerror = null;
+                event.currentTarget.src = FALLBACK_IMAGE;
+              }}
               className="card-img-top rounded-4"
               alt={product.title}
               style={{ maxHeight: "420px", objectFit: "contain" }}
@@ -270,6 +297,22 @@ const ProductDetails = () => {
               />
             </div>
 
+            {product.variants?.length > 0 && selectedVariant && (
+              <div className="mb-3">
+                <div className="d-flex justify-content-between align-items-center p-2 bg-light rounded">
+                  <span className="fw-semibold">Selected Variant Price:</span>
+                  <span className="fw-bold text-primary">
+                    KES {selectedVariant.price ?? "N/A"}
+                  </span>
+                </div>
+                {selectedVariant.stock_quantity === 0 && (
+                  <div className="alert alert-warning mt-2">
+                    This variant is out of stock.
+                  </div>
+                )}
+              </div>
+            )}
+
             {product.variants?.length > 0 && (
               <div className="mb-4">
                 <label className="form-label fw-semibold">
@@ -291,7 +334,8 @@ const ProductDetails = () => {
                   {product.variants.map((variant) => (
                     <option key={variant.id} value={variant.id}>
                       {variant.color ? `${variant.color} - ` : ""}
-                      {variant.size || "Standard"} ({variant.stock_quantity}{" "}
+                      {variant.size || "Standard"} — KES{" "}
+                      {variant.price ?? "N/A"} ({variant.stock_quantity ?? 0}{" "}
                       left)
                     </option>
                   ))}

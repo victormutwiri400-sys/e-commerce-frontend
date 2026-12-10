@@ -143,7 +143,7 @@ const Cart = () => {
           <h2 className="fw-bold text-success d-flex align-items-center gap-2">
             <FaShoppingCart className="text-primary" /> Shopping Cart
           </h2>
-          <p className="fw-bold text-white mb-0">
+          <p className="fw-bold text-muted mb-0">
             Review your selected products and complete checkout.
           </p>
         </div>
