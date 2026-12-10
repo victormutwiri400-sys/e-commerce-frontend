@@ -477,7 +477,10 @@ small,
   border-radius: 8px;
   background: var(--surface);
   overflow: hidden;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 .wishlist-item-card:hover {
   transform: translateY(-2px);
