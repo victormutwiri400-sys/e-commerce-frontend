@@ -1,8 +1,14 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import api from "./api";
 import { isAdminUser } from "./auth";
-import { FaArrowLeft, FaSpinner, FaTrash, FaPlus, FaEdit } from "react-icons/fa";
+import {
+  FaArrowLeft,
+  FaSpinner,
+  FaTrash,
+  FaPlus,
+  FaEdit,
+} from "react-icons/fa";
 
 function AdminProductVariants() {
   const { productId } = useParams();
@@ -29,6 +35,35 @@ function AdminProductVariants() {
   });
   const [deletingVariantId, setDeletingVariantId] = useState(null);
 
+  const fetchProduct = useCallback(async () => {
+    try {
+      const response = await api.get(`/products/${productId}`, {
+        withCredentials: true,
+      });
+      setProduct(response.data);
+    } catch (err) {
+      setError(
+        "Unable to load product: " + (err.response?.data?.error || err.message),
+      );
+    }
+  }, [productId]);
+
+  const fetchVariants = useCallback(async () => {
+    try {
+      const response = await api.get(`/products/${productId}/variants`, {
+        withCredentials: true,
+      });
+      setVariants(response.data || []);
+    } catch (err) {
+      setError(
+        "Unable to load variants: " +
+          (err.response?.data?.error || err.message),
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [productId]);
+
   useEffect(() => {
     if (!isAdminUser()) {
       navigate("/", { replace: true });
@@ -36,32 +71,7 @@ function AdminProductVariants() {
     }
     fetchProduct();
     fetchVariants();
-  }, [navigate, productId]);
-
-  const fetchProduct = async () => {
-    try {
-      const response = await api.get(`/products/${productId}`, {
-        withCredentials: true,
-      });
-      setProduct(response.data);
-    } catch (err) {
-      setError("Unable to load product: " + (err.response?.data?.error || err.message));
-    }
-  };
-
-  const fetchVariants = async () => {
-    try {
-      const response = await api.get(
-        `/products/${productId}/variants`,
-        { withCredentials: true }
-      );
-      setVariants(response.data || []);
-    } catch (err) {
-      setError("Unable to load variants: " + (err.response?.data?.error || err.message));
-    } finally {
-      setLoading(false);
-    }
-  };
+  }, [fetchProduct, fetchVariants, navigate]);
 
   const handleNewVariantChange = (e) => {
     const { name, value } = e.target;
@@ -87,17 +97,22 @@ function AdminProductVariants() {
           ? JSON.parse(newVariant.attributes)
           : null,
       };
-      await api.post(
-        `/products/${productId}/variants`,
-        payload,
-        { withCredentials: true }
-      );
+      await api.post(`/products/${productId}/variants`, payload, {
+        withCredentials: true,
+      });
       setMessage("Variant created successfully!");
-      setNewVariant({ color: "", size: "", stock_quantity: "", price: "", attributes: "" });
+      setNewVariant({
+        color: "",
+        size: "",
+        stock_quantity: "",
+        price: "",
+        attributes: "",
+      });
       fetchVariants();
     } catch (err) {
       setError(
-        "Error: " + (err.response?.data?.error || err.message || "Create failed")
+        "Error: " +
+          (err.response?.data?.error || err.message || "Create failed"),
       );
     }
   };
@@ -122,11 +137,18 @@ function AdminProductVariants() {
       });
       setMessage("Variant updated successfully!");
       setEditingVariant(null);
-      setEditForm({ color: "", size: "", stock_quantity: "", price: "", attributes: "" });
+      setEditForm({
+        color: "",
+        size: "",
+        stock_quantity: "",
+        price: "",
+        attributes: "",
+      });
       fetchVariants();
     } catch (err) {
       setError(
-        "Error: " + (err.response?.data?.error || err.message || "Update failed")
+        "Error: " +
+          (err.response?.data?.error || err.message || "Update failed"),
       );
     }
   };
@@ -146,7 +168,8 @@ function AdminProductVariants() {
       fetchVariants();
     } catch (err) {
       setError(
-        "Error: " + (err.response?.data?.error || err.message || "Delete failed")
+        "Error: " +
+          (err.response?.data?.error || err.message || "Delete failed"),
       );
     }
   };
@@ -156,7 +179,8 @@ function AdminProductVariants() {
     setEditForm({
       color: variant.color || "",
       size: variant.size || "",
-      stock_quantity: variant.stock_quantity !== undefined ? variant.stock_quantity : "",
+      stock_quantity:
+        variant.stock_quantity !== undefined ? variant.stock_quantity : "",
       price: variant.price !== undefined ? variant.price : "",
       attributes: variant.attributes ? JSON.stringify(variant.attributes) : "",
     });
@@ -164,7 +188,13 @@ function AdminProductVariants() {
 
   const cancelEdit = () => {
     setEditingVariant(null);
-    setEditForm({ color: "", size: "", stock_quantity: "", price: "", attributes: "" });
+    setEditForm({
+      color: "",
+      size: "",
+      stock_quantity: "",
+      price: "",
+      attributes: "",
+    });
   };
 
   if (loading) {
@@ -179,7 +209,9 @@ function AdminProductVariants() {
   if (error || !product) {
     return (
       <div className="container py-5">
-        <div className="alert alert-danger">{error || "Product not found."}</div>
+        <div className="alert alert-danger">
+          {error || "Product not found."}
+        </div>
         <Link to="/admin" className="btn btn-primary">
           <FaArrowLeft className="me-2" /> Back to Dashboard
         </Link>
@@ -253,7 +285,9 @@ function AdminProductVariants() {
                 />
               </div>
               <div className="col-12">
-                <label className="form-label fw-semibold">Attributes (JSON)</label>
+                <label className="form-label fw-semibold">
+                  Attributes (JSON)
+                </label>
                 <input
                   type="text"
                   className="form-control"
@@ -303,8 +337,7 @@ function AdminProductVariants() {
                     <td>
                       {variant.price !== null && variant.price !== undefined
                         ? `KES ${variant.price}`
-                        : "—"
-                      }
+                        : "—"}
                     </td>
                     <td>
                       {variant.attributes ? (
@@ -320,7 +353,10 @@ function AdminProductVariants() {
                     <td>
                       {editingVariant && editingVariant.id === variant.id ? (
                         <>
-                          <form onSubmit={updateVariant} className="d-flex gap-2">
+                          <form
+                            onSubmit={updateVariant}
+                            className="d-flex gap-2"
+                          >
                             <input
                               type="text"
                               className="form-control form-control-sm"

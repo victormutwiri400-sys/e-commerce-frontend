@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import api from "./api";
 import ProductImageInput from "./ProductImageInput";
@@ -25,15 +25,7 @@ function AdminProductEdit() {
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
 
-  useEffect(() => {
-    if (!isAdminUser()) {
-      navigate("/", { replace: true });
-      return;
-    }
-    fetchProduct();
-  }, [navigate, productId]);
-
-  const fetchProduct = async () => {
+  const fetchProduct = useCallback(async () => {
     try {
       const response = await api.get(`/products/${productId}`, {
         withCredentials: true,
@@ -49,11 +41,21 @@ function AdminProductEdit() {
       });
       setImagePreview(p.image_url || "");
     } catch (err) {
-      setError("Unable to load product: " + (err.response?.data?.error || err.message));
+      setError(
+        "Unable to load product: " + (err.response?.data?.error || err.message),
+      );
     } finally {
       setLoading(false);
     }
-  };
+  }, [productId]);
+
+  useEffect(() => {
+    if (!isAdminUser()) {
+      navigate("/", { replace: true });
+      return;
+    }
+    fetchProduct();
+  }, [fetchProduct, navigate]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -102,7 +104,8 @@ function AdminProductEdit() {
     try {
       const payload = {};
       if (form.title) payload.title = form.title;
-      if (form.description !== undefined) payload.description = form.description;
+      if (form.description !== undefined)
+        payload.description = form.description;
       if (form.price !== "") payload.price = Number(form.price);
       if (form.category) payload.category = form.category;
 
@@ -114,14 +117,17 @@ function AdminProductEdit() {
         payload.image_url = form.image_url;
       }
 
-      await api.put(`/products/${productId}`, payload, { withCredentials: true });
+      await api.put(`/products/${productId}`, payload, {
+        withCredentials: true,
+      });
       setMessage("Product updated successfully!");
       setTimeout(() => {
         navigate(`/products/${productId}`);
       }, 1500);
     } catch (err) {
       setError(
-        "Error: " + (err.response?.data?.error || err.message || "Update failed")
+        "Error: " +
+          (err.response?.data?.error || err.message || "Update failed"),
       );
     }
   };
@@ -138,7 +144,9 @@ function AdminProductEdit() {
   if (error || !product) {
     return (
       <div className="container py-5">
-        <div className="alert alert-danger">{error || "Product not found."}</div>
+        <div className="alert alert-danger">
+          {error || "Product not found."}
+        </div>
         <Link to="/admin" className="btn btn-primary">
           <FaArrowLeft className="me-2" /> Back to Dashboard
         </Link>
@@ -243,10 +251,7 @@ function AdminProductEdit() {
               <button type="submit" className="btn btn-primary px-4">
                 Save Changes
               </button>
-              <Link
-                to="/admin"
-                className="btn btn-outline-secondary ms-2"
-              >
+              <Link to="/admin" className="btn btn-outline-secondary ms-2">
                 Cancel
               </Link>
             </div>
